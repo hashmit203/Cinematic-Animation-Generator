@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI-Powered Multi-Image to Cinematic Animation Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("stillmotion-theme");
+        document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="AI-Powered Multi-Image to Cinematic Animation Generator home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>cinematic AI</span>
+      </a>
+      <div class="topbar-actions">
+        <label class="theme-control" for="theme-toggle" title="Switch between light and dark appearance">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark</span>
+          <input id="theme-toggle" type="checkbox" role="switch" aria-label="Dark mode" />
+          <span class="theme-switch-ui" aria-hidden="true"></span>
+        </label>
+        <div class="topbar-status"><span class="status-dot"></span> STUDIO READY</div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="studio-column" aria-labelledby="page-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">IMAGE SEQUENCE / VIDEO MAKER</p>
+            <h1 id="page-title" class="project-title">AI-Powered Multi-Image to <span>Cinematic Animation Generator</span></h1>
+          </div>
+          <div class="format-tag"><span>16:9</span> LANDSCAPE</div>
+        </div>
+
+        <section class="panel source-panel" aria-labelledby="source-title">
+          <div class="section-heading">
+            <div class="section-number">01</div>
+            <div>
+              <h2 id="source-title">Your image sequence</h2>
+              <p>Choose 2 to 5 stills, reorder them, and set a camera move for each.</p>
+            </div>
+            <span class="step-note">2—5 IMAGES</span>
+          </div>
+
+          <label class="upload-zone" for="files">
+            <span class="upload-plus" aria-hidden="true">+</span>
+            <span class="upload-copy"><strong>Add your images</strong><small>JPG, PNG or WEBP · up to 5 files</small></span>
+            <span class="browse-button">Browse files</span>
+            <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple />
+          </label>
+          <div id="previews" class="previews" data-motions='{{ motions | tojson }}'></div>
+        </section>
+
+        <section class="panel details-panel" aria-label="Optional finishing touches">
+          <div class="section-heading compact-heading">
+            <div class="section-number">02</div>
+            <div>
+              <h2>Finishing touches</h2>
+              <p>Optional details for your export.</p>
+            </div>
+          </div>
+          <div class="detail-fields">
+            <label class="field-label" for="caption">Caption <span>OPTIONAL</span>
+              <input type="text" id="caption" placeholder="A few words on screen" />
+            </label>
+            <label class="field-label" for="audio">Soundtrack <span>OPTIONAL</span>
+              <input type="file" id="audio" accept="audio/*" />
+            </label>
+            <label class="field-label" for="caption-size">Caption size
+              <select id="caption-size">
+                <option value="24">Small</option>
+                <option value="32" selected>Medium</option>
+                <option value="42">Large</option>
+                <option value="54">Extra large</option>
+              </select>
+            </label>
+            <label class="field-label" for="caption-placement">Caption placement
+              <select id="caption-placement">
+                <option value="top">Top</option>
+                <option value="center">Center</option>
+                <option value="bottom" selected>Bottom</option>
+              </select>
+            </label>
+            <label class="field-label" for="caption-timing">Show caption
+              <select id="caption-timing">
+                <option value="all" selected>Throughout the video</option>
+                <option value="opening">Opening 3 seconds</option>
+                <option value="ending">Final 3 seconds</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section id="result-panel" class="panel result-panel" aria-label="Generated video" hidden>
+          <div class="section-heading compact-heading">
+            <div class="section-number result-number">04</div>
+            <div>
+              <h2>Your finished sequence</h2>
+              <p>Ready to watch or download.</p>
+            </div>
+            <a id="dl" class="download-link" hidden download>Download MP4 <span aria-hidden="true">↗</span></a>
+          </div>
+          <video id="out" controls loop hidden></video>
+        </section>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="section-heading compact-heading">
+            <div class="section-number">03</div>
+            <div>
+              <h2 id="settings-title">Movement &amp; pace</h2>
+              <p>Shape the feel of your sequence.</p>
+            </div>
+          </div>
+
+          <div class="sequence-runtime"><span>Estimated runtime</span><strong id="sequence-runtime">Choose 2–5 images</strong></div>
+
+          <label class="field-label range-label" for="intensity">
+            <span>Motion strength <strong><output id="intensity-value">1.0</output></strong></span>
+            <input type="range" id="intensity" min="0.3" max="2" step="0.1" value="1" />
+          </label>
+
+          <label class="field-label" for="res">Export quality
+            <select id="res">
+              <option value="1080p">1080p · high detail</option>
+              <option value="720p">720p · balanced</option>
+              <option value="480p">480p · faster</option>
+            </select>
+          </label>
+
+          <div class="export-note"><span class="export-note-icon">↗</span><span>Each still gets its own camera move. Adjust it on the image tile.</span></div>
+          <button id="go" class="generate-button"><span>Generate video</span><span aria-hidden="true">↗</span></button>
+          <div class="progress-wrap" id="progress-wrap" hidden>
+            <div class="progress-meta"><span>Rendering your video</span><span id="progress-percent">0%</span></div>
+            <progress id="bar" value="0" max="100" hidden></progress>
+          </div>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="history-title">
+          <div class="history-heading">
+            <div>
+              <p class="eyebrow">YOUR WORKSPACE</p>
+              <h2 id="history-title">Recent exports</h2>
+            </div>
+            <span class="history-count" id="history-count">—</span>
+          </div>
+          <div id="history"></div>
+        </section>
+        <section class="panel team-panel" aria-labelledby="team-title">
+          <div class="history-heading">
+            <div>
+              <p class="eyebrow">THE PEOPLE BEHIND IT</p>
+              <h2 id="team-title">Project team</h2>
+            </div>
+            <span class="history-count">04</span>
+          </div>
+          <ul class="team-list">
+            <li><span>Hashmit Pandey</span><small>Roll No. 2300379</small></li>
+            <li><span>Harsewak Kaur</span><small>Roll No. 2300376</small></li>
+            <li><span>Harsh Upadhvav</span><small>Roll No. 2300377</small></li>
+            <li><span>Harshdeep Singh</span><small>Roll No. 2300378</small></li>
+          </ul>
+        </section>
+        <footer class="side-footer"><span>AI ANIMATION STUDIO</span><span>MADE FOR THE MOMENT</span></footer>
+      </aside>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
